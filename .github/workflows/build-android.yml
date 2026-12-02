@@ -43,8 +43,14 @@ jobs:
 
       - name: Install Android SDK components
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager_path="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          if [ -z "$sdkmanager_path" ]; then
+            echo "sdkmanager was not found under $sdk_root/cmdline-tools"
+            exit 1
+          fi
+          yes | "$sdkmanager_path" --licenses > /dev/null || true
+          "$sdkmanager_path" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Create and sync Android project
         run: |
