@@ -30,9 +30,7 @@ jobs:
         run: npm ci
 
       - name: Install Capacitor for the CI build
-        run: |
-          npm install --no-save --no-audit --no-fund @capacitor/core@^8.0.0 @capacitor/cli@^8.0.0 @capacitor/android@^8.0.0
-          npm pkg set "dependencies.@capacitor/core=^8.0.0" "dependencies.@capacitor/android=^8.0.0" "devDependencies.@capacitor/cli=^8.0.0"
+        run: npm install --no-audit --no-fund @capacitor/core@^8.0.0 @capacitor/cli@^8.0.0 @capacitor/android@^8.0.0
 
       - name: Build web assets for the APK
         run: VITE_BASE=/ npm run build
