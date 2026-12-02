@@ -57,7 +57,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          npx cap add android --verbose 2>&1 | tee cap-add.log
+    npx cap add android 2>&1 | tee cap-add.log
 
       - name: Sync Android project
         id: cap-sync
@@ -65,7 +65,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          npx cap sync android --verbose 2>&1 | tee cap-sync.log
+    npx cap sync android 2>&1 | tee cap-sync.log
 
       - name: Upload Capacitor logs
         if: always()
