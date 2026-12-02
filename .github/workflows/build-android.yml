@@ -106,16 +106,19 @@ jobs:
           done
           keystore_path="$RUNNER_TEMP/komorebi-release.jks"
           aligned_apk="$RUNNER_TEMP/komorebi-aligned.apk"
+          signing_alias="$(printf '%s' "$ANDROID_KEY_ALIAS" | tr -d '\r\n')"
+          signing_store_password="$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | tr -d '\r\n')"
+          signing_key_password="$(printf '%s' "$ANDROID_KEY_PASSWORD" | tr -d '\r\n')"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n[:space:]' | base64 --decode > "$keystore_path"
           zipalign_path="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1)"
           apksigner_path="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$zipalign_path" -f -p 4 android/app/build/outputs/apk/debug/app-debug.apk "$aligned_apk"
-          ANDROID_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD" ANDROID_KEY_PASSWORD="$ANDROID_KEY_PASSWORD" \
+          SIGNING_STORE_PASSWORD="$signing_store_password" SIGNING_KEY_PASSWORD="$signing_key_password" \
             "$apksigner_path" sign \
             --ks "$keystore_path" \
-            --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --key-pass env:ANDROID_KEY_PASSWORD \
+            --ks-key-alias "$signing_alias" \
+            --ks-pass env:SIGNING_STORE_PASSWORD \
+            --key-pass env:SIGNING_KEY_PASSWORD \
             --out komorebi-release.apk "$aligned_apk"
           "$apksigner_path" verify --verbose komorebi-release.apk
 
